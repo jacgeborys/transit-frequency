@@ -444,3 +444,8 @@ png/                          -- Finals; previews/ and archive/ as above
 - **Walking network, barriers, gates, basemap**: OpenStreetMap, via Geofabrik extracts (formerly
   the Overpass API)
 - **Terrain**: swisstopo swissALTI3D (Zurich), USGS 3DEP 1/3 arc-second (San Francisco)
+
+## Disk cleanup (31 December 2026)
+
+- Deleted: contents of `cache/render` (rebuilt by the next render, which is slower once), all `_old_bbox`, `_previous` and `_xl_bbox` folders in `_data`, `network` and `osm_basemap`, and the Warsaw `walking_network*.bak` files. `--reuse-from` can no longer point to `manhattan_old_bbox*`.
+- Raw GTFS files removed from superseded runs only: Paris 2026_10_12, Krakow 2026_09_06, Manhattan 2026_10_09, Wroclaw 2024. Computed results there are kept.
