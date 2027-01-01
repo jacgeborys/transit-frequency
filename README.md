@@ -22,7 +22,19 @@ Supports multiple cities — all scripts accept `--city <name>`.
 
 Project location: `D:\QGIS\TransitFrequency` (since 2026-10-10; previously in OneDrive on C:).
 
-## Status (2026-10-25)
+## Status (2027-01-01)
+
+**MJN post maps (`mjn_post/`, in progress)**: paired accessibility (teal -> pale yellow) and inaccessibility (reds, glow =
+residential floor area of poorly served homes nearby) maps, for a post on where access has to be fixed.
+`python mjn_post/make_maps.py [--area bemowo_wola|city] [--dpi 150]`; both read the building table of
+`D:/QGIS/mjn_vibecoding` (major-barriers run, 7.10.2026, M2 under construction counted as open). Only the Bemowo/Wola
+sample is rendered so far; `city` is untested. Labelled estates were checked against nearest stops and 10-min access.
+- **Schedule refresh waits for M2 to Karolin**: the ZTM feed of 2027-01-01 (covers 1-31.01) still ends M2 at Bemowo; opening
+  planned for the end of January, with ~15 bus lines rerouted. Target date: Wed 17.02.2027 (winter break is 1-14.02).
+- **Counting caveat**: bus / tram stops count one direction, a metro platform counts both (M2 Bemowo 488 = both).
+- **Depot stops** such as `R-1 Zajezdnia Wola` (R-0199, 76 trips) are counted as public stops; not fixed.
+
+## Earlier status (2026-10-25)
 
 **2026-10-25 evening: all finals except Kraków, Berlin, Lublin re-rendered in style E** (`script/run_style_e_batch.cmd`:
 New York, Boston, Paris, San Francisco, Zurich, Amsterdam, Tricity; old finals in `png/archive/finals_2026_10_13_pre_E/`;
