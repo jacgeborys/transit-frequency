@@ -127,7 +127,7 @@ NOTE = ('Liczba odjazdów: suma po liniach w zasięgu 10 minut pieszo; autobusy 
 
 def load():
     b = gpd.read_file(OUT / 'data/buildings_10min.gpkg')
-    w = b['in_waw'].astype(bool)
+    w = b['in_waw'].astype(bool) & ~b['unsure'].astype(bool)  # doubtful homes: grey, like outside the city
     return b[w], b[~w], ms.load_context((WIN[0], WIN[2], WIN[1], WIN[3]))
 
 
@@ -150,8 +150,8 @@ def access(dpi):
     for i, (_, col, _) in enumerate(ACCESS):
         waw[(idx == i) & (waw['per_h'] > 0)].plot(ax=ax, color=col, lw=0, zorder=5)
     finish(ax, ctx, WIN, k)
-    legend(fig, [Patch(color=NO_STOP, label='brak przystanku')] + [Patch(color=c, label=l) for _, c, l in ACCESS],
-           'Odjazdy na godzinę', k, H, foot, 7)
+    legend(fig, [Patch(color=OTHER, label='bez oceny'), Patch(color=NO_STOP, label='brak przystanku')] + [Patch(color=c, label=l) for _, c, l in ACCESS],
+           'Odjazdy na godzinę', k, H, foot, 8)
     save(fig, 'accessibility', dpi)
 
 
@@ -181,7 +181,7 @@ def inaccess(dpi):
     finish(ax, ctx, WIN, k)
     legend(fig, [Patch(color=c, label=l) for _, c, l in BAD]
            + [Patch(color=NONE, label='brak przystanku w 10 min'), Patch(color=OK_HOME, label='10 i więcej na godzinę'),
-              Patch(color=OTHER, label='niemieszkalne')], None, k, H, foot, 1)
+              Patch(color=OTHER, label='niemieszkalne / bez oceny')], None, k, H, foot, 1)
     es = gpd.read_file(OUT / 'data/estates_rare.gpkg')
     es = es[(es['type'] == 'rare') & ~es['street'].isin(SKIP_STREETS)].sort_values('floor_m2', ascending=False).head(N_ESTATES)
     T(0.27, foot - 0.13 * k, 'Największe osiedla bloków z mniej niż 6 odjazdami na godzinę (wg powierzchni budynków)',

@@ -31,9 +31,11 @@ side by side). Data: 7.10.2026 major-barriers run, M2 under construction counted
 `mjn_post/data/m2ext_10min`, engine 03 under Python 3.11: 3.14 lacks scikit-image). `mjn_post/data/` is not committed.
 - Homes under 10/h are recounted from the residents' walk areas (own gates open) without depot stops (R-*): the run takes
   the public value as soon as the public area touches a building, too low for gated estates. Posters not changed.
-- Blocks of flats in Warsaw: 561 with a stop but under 6/h (37 estates, 0.99 M m2), 359 with no stop in 10 min. Largest:
-  Włodarzewska in Szczęśliwice, 107 blocks, only line 208; lines 228 / 414 stop ~95 m away across the railway, no crossing
+- Blocks of flats in Warsaw: 556 with a stop but under 6/h (37 estates, 0.98 M m2), 220 with no stop in 10 min. Largest:
+  Włodarzewska in Szczęśliwice, 106 blocks, only line 208; lines 228 / 414 stop ~95 m away across the railway, no crossing
   in OSM (to be confirmed on site).
+- Doubtful homes are grey and not counted (144 blocks, 2,311 houses): nothing in reach although a stop is < 300 m away, or
+  under 6/h although a busy one (160+/day) is; mostly courtyards / paths missing in OSM.
 - The 10-min run predates the November bridge / informal-path fixes (5-min effect was 52 buildings); redo with M2.
 - **Schedule refresh waits for M2 to Karolin**: the ZTM feed of 2027-01-01 (covers 1-31.01) still ends M2 at Bemowo; opening
   planned for the end of January, with ~15 bus lines rerouted. Target date: Wed 17.02.2027 (winter break is 1-14.02).

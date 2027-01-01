@@ -30,7 +30,7 @@ _spec = importlib.util.spec_from_file_location('m03', MJN.parent / 'scripts/03_i
 m03 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m03)
 CRS, HOURS, M2_TRIPS = 'EPSG:2180', 16, 488
-RARE, RECHECK, GAP_M, MIN_BUILDINGS = 6, 10, 60, 3
+RARE, RECHECK, GAP_M, MIN_BUILDINGS, NEAR_M, BUSY = 6, 10, 60, 3, 300, 160
 
 
 def points(g):
@@ -84,10 +84,22 @@ def main():
     print(f'Recheck: blocks 0<x<{RARE}/h {((was > 0) & (was < RARE) & f).sum()} -> {((new > 0) & (new < RARE) & f).sum()}, '
           f'none {((was == 0) & f).sum()} -> {((new == 0) & f).sum()}')
     b.loc[low, 'per_h'] = new
+    # Doubtful: nothing in reach although a stop is < NEAR_M away in a straight line, or rare service although
+    # a busy one is. Mostly courtyards / paths missing in OSM; drawn grey, not counted.
+    s = pd.read_csv(RUN / 'stops_trip_count.csv')
+    s = s[~s['stop_id'].astype(str).str.startswith('R-') & (s['trip_count'] > 0)]
+    s = gpd.GeoDataFrame(s, geometry=gpd.points_from_xy(s.stop_lon, s.stop_lat), crs=4326).to_crs(CRS)
+    b['unsure'] = False
+    lowb = b.loc[low]
+    for sel, st in [(lowb['per_h'] == 0, s), (lowb['per_h'] < RARE, s[s['trip_count'] >= BUSY])]:
+        ix = lowb.index[sel]
+        hit = gpd.sjoin(b.loc[ix, ['geometry']], gpd.GeoDataFrame(geometry=st.buffer(NEAR_M), crs=CRS), predicate='intersects')
+        b.loc[hit.index.unique(), 'unsure'] = True
+    print('Doubtful, not rated:', b[b['unsure']].groupby('kind').size().to_dict())
     b['floor_m2'] = b.area * b['levels'].fillna(2)
-    b = b[['osm_id', 'kind', 'levels', 'in_waw', 'm2_new', 'per_h', 'floor_m2', 'addr_street', 'geometry']]
+    b = b[['osm_id', 'kind', 'levels', 'in_waw', 'm2_new', 'per_h', 'unsure', 'floor_m2', 'addr_street', 'geometry']]
     b.to_file(HERE / 'data/buildings_10min.gpkg', driver='GPKG')
-    h = b[b['in_waw'] & b['kind'].isin(['multi', 'house'])]
+    h = b[b['in_waw'] & ~b['unsure'] & b['kind'].isin(['multi', 'house'])]
     cls = pd.cut(h['per_h'], [-1, 0, 4, 6, 10, 1e4], right=True, labels=['none', '<=4', '<=6', '<=10', 'ok'])
     print(h.groupby(['kind', cls], observed=False)['floor_m2'].agg(['size', lambda s: round(s.sum() / 1e3)]).to_string())
     print('M2 under construction newly in reach:', int((b['m2_new'] & b['in_waw']).sum()))
