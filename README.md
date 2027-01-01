@@ -24,11 +24,17 @@ Project location: `D:\QGIS\TransitFrequency` (since 2026-10-10; previously in On
 
 ## Status (2027-01-01)
 
-**MJN post maps (`mjn_post/`, in progress)**: paired accessibility (teal -> pale yellow) and inaccessibility (reds, glow =
-residential floor area of poorly served homes nearby) maps, for a post on where access has to be fixed.
-`python mjn_post/make_maps.py [--area bemowo_wola|city] [--dpi 150]`; both read the building table of
-`D:/QGIS/mjn_vibecoding` (major-barriers run, 7.10.2026, M2 under construction counted as open). Only the Bemowo/Wola
-sample is rendered so far; `city` is untested. Labelled estates were checked against nearest stops and 10-min access.
+**MJN post maps (`mjn_post/`, 10-minute walk, whole city)**: accessibility (teal -> pale yellow) and inaccessibility
+(homes with transit in reach but under 4 / 6 / 10 departures an hour, in reds; no stop at all in violet), for a post on
+where access has to be fixed. Run `prepare.py`, then `make_maps.py [--map access|inaccess|pair]` (the first two can run
+side by side). Data: 7.10.2026 major-barriers run, M2 under construction counted as open (10-min walk areas in
+`mjn_post/data/m2ext_10min`, engine 03 under Python 3.11: 3.14 lacks scikit-image). `mjn_post/data/` is not committed.
+- Homes under 10/h are recounted from the residents' walk areas (own gates open) without depot stops (R-*): the run takes
+  the public value as soon as the public area touches a building, too low for gated estates. Posters not changed.
+- Blocks of flats in Warsaw: 561 with a stop but under 6/h (37 estates, 0.99 M m2), 359 with no stop in 10 min. Largest:
+  Włodarzewska in Szczęśliwice, 107 blocks, only line 208; lines 228 / 414 stop ~95 m away across the railway, no crossing
+  in OSM (to be confirmed on site).
+- The 10-min run predates the November bridge / informal-path fixes (5-min effect was 52 buildings); redo with M2.
 - **Schedule refresh waits for M2 to Karolin**: the ZTM feed of 2027-01-01 (covers 1-31.01) still ends M2 at Bemowo; opening
   planned for the end of January, with ~15 bus lines rerouted. Target date: Wed 17.02.2027 (winter break is 1-14.02).
 - **Counting caveat**: bus / tram stops count one direction, a metro platform counts both (M2 Bemowo 488 = both).
